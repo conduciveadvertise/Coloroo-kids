@@ -72,6 +72,8 @@ Always respond with real-time audio voice.
       }
 
       console.log(`[GeminiLive] Ephemeral token received for model: ${model}`);
+      const token = data.token || data.apiKey || data.ephemeralToken;
+      if (!token) throw new Error('Server did not return a valid token');
       const isEphemeral = token.startsWith('auth_tokens/');
       const wsUrl = isEphemeral
         ? `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=${encodeURIComponent(token)}`
