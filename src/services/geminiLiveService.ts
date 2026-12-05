@@ -1,4 +1,3 @@
-export interface BuddyLiveSession { disconnect: () => void; sendAudioChunk?: (pcm: Float32Array) => void; }
 /**
  * Gemini Live Bidi WebSocket Client for Coloroo AI Buddy
  * Connects directly to Google GenerativeService.BidiGenerateContent.
@@ -416,4 +415,5 @@ Always respond with real-time audio voice.
   }
 }
 
-export const BuddyLiveSession = {};
+
+export { GeminiLiveSession as BuddyLiveSession };
