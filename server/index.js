@@ -54,7 +54,7 @@ const server = http.createServer(async (req, res) => {
       const client = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
       const now = Date.now();
       const expireTime = new Date(now + 30 * 60 * 1000).toISOString();
-      const newSessionExpireTime = new Date(now + 1 * 60 * 1000).toISOString();
+      const newSessionExpireTime = new Date(now + 5 * 60 * 1000).toISOString();
 
       const token = await client.authTokens.create({
         config: {
@@ -64,8 +64,7 @@ const server = http.createServer(async (req, res) => {
           liveConnectConstraints: {
             model: 'gemini-3.1-flash-live-preview',
             config: {
-              responseModalities: ['AUDIO'],
-              sessionResumption: {}
+              responseModalities: ['AUDIO']
             }
           },
           httpOptions: { apiVersion: 'v1alpha' }

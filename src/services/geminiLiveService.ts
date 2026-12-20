@@ -125,18 +125,12 @@ Always respond with real-time audio voice.
   }
 
   private sendSetupMessage(model: string) {
+    const cleanModel = model.startsWith('models/') ? model : `models/${model}`;
     const setupMessage = {
       setup: {
-        model: `models/${model}`,
+        model: cleanModel,
         generationConfig: {
-          responseModalities: ['AUDIO'],
-          speechConfig: {
-            voiceConfig: {
-              prebuiltVoiceConfig: {
-                voiceName: 'Puck'
-              }
-            }
-          }
+          responseModalities: ['AUDIO']
         },
         systemInstruction: {
           parts: [{ text: this.systemInstruction }]
@@ -144,7 +138,7 @@ Always respond with real-time audio voice.
       }
     };
 
-    console.log('[GeminiLive] Dispatching setup:', JSON.stringify(setupMessage));
+    console.log('[BuddyLive] Dispatching setup:', JSON.stringify(setupMessage));
     this.ws?.send(JSON.stringify(setupMessage));
   }
 
@@ -274,7 +268,7 @@ Always respond with real-time audio voice.
     }
 
     // 1. Handshake setupComplete confirmation
-    if (msg.setupComplete) {
+    if (msg.setupComplete !== undefined) {
       console.log('[GeminiLive] Handshake verified: setupComplete received.');
       clearTimeout(connectTimeout);
       this.isSetupComplete = true;
