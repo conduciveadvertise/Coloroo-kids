@@ -190,7 +190,7 @@ export const AIBuddyScreen: React.FC<AIBuddyScreenProps> = ({ onBack }) => {
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               onClick={handleToggleTalk}
-              className={`px-6 py-2.5 rounded-2xl font-black text-xs sm:text-sm flex items-center gap-2 shadow-lg border-2 border-white cursor-pointer transition-all ${
+              className={`shrink-0 whitespace-nowrap px-6 py-2.5 rounded-2xl font-black text-xs sm:text-sm flex items-center gap-2 shadow-lg border-2 border-white cursor-pointer transition-all ${
                 isRecording
                   ? 'bg-rose-500 hover:bg-rose-600 text-white ring-4 ring-rose-300 animate-pulse'
                   : 'bg-emerald-500 hover:bg-emerald-600 text-white ring-4 ring-emerald-200'

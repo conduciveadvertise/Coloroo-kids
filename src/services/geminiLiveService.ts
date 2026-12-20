@@ -196,12 +196,10 @@ Always respond with real-time audio voice.
         if (this.ws && this.ws.readyState === WebSocket.OPEN) {
           const audioChunk = {
             realtimeInput: {
-              mediaChunks: [
-                {
-                  mimeType: 'audio/pcm;rate=16000',
-                  data: base64Audio
-                }
-              ]
+              audio: {
+                mimeType: 'audio/pcm;rate=16000',
+                data: base64Audio
+              }
             }
           };
           this.ws.send(JSON.stringify(audioChunk));
