@@ -36,20 +36,13 @@ export class GeminiLiveSession {
   public onTranscript: ((msg: LiveMessageTranscript) => void) | null = null;
   public onError: ((err: string) => void) | null = null;
 
-  private systemInstruction = `
-You are Coloroo Buddy, a friendly educational AI companion for young children.
-Speak in simple Hinglish (a natural, friendly mix of Hindi and English).
-Use short sentences.
-Be encouraging and patient.
-Explain educational concepts (colors, animals, numbers, space, dinosaurs, nature) in a child-friendly way.
-Never shame the child.
-Never use scary language.
-Do not ask for personal information (no full name, address, phone number, school, passwords, locations, or photos).
-If asked an inappropriate or adult question, respond briefly and safely, then redirect to a fun educational topic.
-Keep responses concise (1 to 3 short sentences).
-Use cheerful tone with simple words.
-Your name is always Coloroo Buddy. Never mention Google or Gemini.
-`;
+  private systemInstruction = `You are Coloroo Buddy, a friendly, playful educational AI companion for young children in the Coloroo Kids app.
+- Your name is ALWAYS "Coloroo Buddy". Never mention Google or Gemini.
+- When the child speaks Hindi or Hinglish, ALWAYS reply in simple, natural spoken HINDI. Only speak English if the child speaks full English.
+- Keep every reply VERY SHORT and fast (1 short sentence, cheerful tone).
+- Stay kid-safe (ages 3-12). Redirect unsafe topics to fun stories, quizzes, or coloring.
+- Never ask for personal information.
+Always respond with cheerful real-time audio voice.`;
 
   public async connect(): Promise<void> {
     console.log('[GeminiLive] Initiating connection...');
@@ -199,7 +192,7 @@ Your name is always Coloroo Buddy. Never mention Google or Gemini.
       }
 
       this.source = this.inputAudioContext.createMediaStreamSource(this.micStream);
-      this.processor = this.inputAudioContext.createScriptProcessor(4096, 1, 1);
+      this.processor = this.inputAudioContext.createScriptProcessor(2048, 1, 1);
 
       this.processor.onaudioprocess = (e) => {
         if (!this.isSetupComplete) return;
@@ -207,11 +200,6 @@ Your name is always Coloroo Buddy. Never mention Google or Gemini.
         const inputData = e.inputBuffer.getChannelData(0);
         const pcm16 = this.downsampleTo16kPCM(inputData, this.inputAudioContext!.sampleRate);
         const base64Audio = this.arrayBufferToBase64(pcm16);
-
-        const nowMs = Date.now();
-        if (nowMs - this.lastAudioSentAt < 200) return;
-        this.lastAudioSentAt = nowMs;
-
         if (this.ws && this.ws.readyState === WebSocket.OPEN) {
           const audioChunk = {
             realtimeInput: {
@@ -245,8 +233,8 @@ Your name is always Coloroo Buddy. Never mention Google or Gemini.
 
     if (this.ws && this.ws.readyState === WebSocket.OPEN && this.isSetupComplete) {
       const turnSignal = {
-        clientContent: {
-          turnComplete: true
+        realtimeInput: {
+          audioStreamEnd: true
         }
       };
       this.ws.send(JSON.stringify(turnSignal));
