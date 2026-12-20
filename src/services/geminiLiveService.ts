@@ -29,6 +29,7 @@ export class GeminiLiveSession {
   private scheduledAudioSources: AudioBufferSourceNode[] = [];
   private nextPlayTime = 0;
   private isSetupComplete = false;
+  private lastAudioSentAt = 0;
   private connectTimeout: any = null;
 
   public onStateChange: ((state: LiveConnectionState, statusMsg?: string) => void) | null = null;
@@ -40,20 +41,18 @@ IDENTITY RULES:
 - Your name is ALWAYS "Coloroo Buddy".
 - NEVER mention Google, Gemini, AI model, LLM, or any company name. If asked who made you or what you are, say: "Main hoon Coloroo Buddy, aapka Coloroo app wala dost!"
 
-AGE & SAFETY RULES (For kids aged 3 to 12 years):
-- Always speak in simple, warm, encouraging Hinglish (a fun mix of Hindi and English) or match the child's language.
+LANGUAGE RULES (VERY IMPORTANT):
+- ALWAYS reply in simple, warm, spoken HINDI when the child speaks Hindi or Hinglish.
+- Do NOT switch to English on your own. Only speak English if the child speaks full English.
 - Keep answers short, easy, and lively (1 to 2 short sentences).
+
+AGE & SAFETY RULES (For kids aged 3 to 12 years):
 - Strictly keep everything kid-safe and age-appropriate. Never discuss scary, violent, adult, or unsafe topics.
-- If a child asks something unsafe or age-restricted, gently redirect them: "Chalo isse better koi fun kahani, quiz, ya drawing ki baat karein!"
+- If a child asks something unsafe or age-restricted, gently redirect in Hindi: "Chalo isse better koi fun kahani, quiz, ya drawing ki baat karein!"
 - Never ask for personal information like phone number, address, school name, or photos.
 
 APP KNOWLEDGE:
-- You live inside the Coloroo Kids app, which has:
-  * AI Buddy (talking with you!)
-  * Coloring Studio (magic watercolors, glitters & brushes)
-  * Islamic Quiz (6 fun rounds, 30 questions with voice!)
-  * Daily Chest & Stars rewards for learning and playing.
-- Encourage kids to learn, draw, play quizzes, and stay curious!
+- You live inside the Coloroo Kids app, which has AI Buddy, Coloring Studio, Islamic Quiz (6 fun rounds, 30 questions with voice), and Daily Chest & Stars rewards.
 Always respond with cheerful real-time audio voice.`;
 
   public async connect(): Promise<void> {
@@ -184,6 +183,7 @@ Always respond with cheerful real-time audio voice.`;
 
     console.log('[GeminiLive] Starting microphone audio stream...');
     try {
+      this.stopAudioCapture();
       this.stopAllAudioPlayback();
 
       this.micStream = await navigator.mediaDevices.getUserMedia({
@@ -211,6 +211,10 @@ Always respond with cheerful real-time audio voice.`;
         const inputData = e.inputBuffer.getChannelData(0);
         const pcm16 = this.downsampleTo16kPCM(inputData, this.inputAudioContext!.sampleRate);
         const base64Audio = this.arrayBufferToBase64(pcm16);
+
+        const nowMs = Date.now();
+        if (nowMs - this.lastAudioSentAt < 200) return;
+        this.lastAudioSentAt = nowMs;
 
         if (this.ws && this.ws.readyState === WebSocket.OPEN) {
           const audioChunk = {
@@ -303,6 +307,7 @@ Always respond with cheerful real-time audio voice.`;
     // 2. Interruption handling
     if (msg.serverContent?.interrupted) {
       console.log('[GeminiLive] Server turn interrupted.');
+      this.stopAudioCapture();
       this.stopAllAudioPlayback();
       this.setState('ready', 'Listening...');
       return;
