@@ -78,10 +78,19 @@ Always respond with real-time audio voice.
       const wsUrl = isEphemeral
         ? `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=${encodeURIComponent(token)}`
         : `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(token)}`;
+      this.setState('connecting', 'Opening voice channel... 🔊');
       this.ws = new WebSocket(wsUrl);
+
+      const connectTimeout = setTimeout(() => {
+        if (!this.isSetupComplete) {
+          this.setState('error', 'Voice server timeout. Tap reconnect 🔄');
+          try { this.ws?.close(); } catch {}
+        }
+      }, 15000);
 
       this.ws.onopen = () => {
         console.log('[GeminiLive] WebSocket opened. Sending setup payload...');
+        this.setState('connecting', 'Starting Buddy... ✨');
         this.sendSetupMessage(model);
       };
 
@@ -95,6 +104,7 @@ Always respond with real-time audio voice.
       };
 
       this.ws.onclose = (event) => {
+        clearTimeout(connectTimeout);
         console.warn(`[GeminiLive] WebSocket closed: Code ${event.code}, Reason: ${event.reason}`);
         this.isSetupComplete = false;
         this.stopAudioCapture();
@@ -138,18 +148,18 @@ Always respond with real-time audio voice.
     this.ws?.send(JSON.stringify(setupMessage));
   }
 
-  public async startTalking(): Promise<void> {
+  public async startTalking(): Promise<boolean> {
     if (!this.ws || this.ws.readyState !== WebSocket.OPEN) {
       console.warn('[GeminiLive] Cannot talk: WebSocket is not open.');
       this.setState('error', 'Reconnecting to Buddy... Tap again! 🔄');
       this.connect();
-      return;
+      return false;
     }
 
     if (!this.isSetupComplete) {
       console.warn('[GeminiLive] Waiting for setupComplete handshake before audio stream.');
       this.setState('connecting', 'Buddy is getting ready...');
-      return;
+      return false;
     }
 
     console.log('[GeminiLive] Starting microphone audio stream...');
@@ -201,10 +211,12 @@ Always respond with real-time audio voice.
       this.processor.connect(this.inputAudioContext.destination);
 
       this.setState('listening', 'Listening to you... 👂');
+      return true;
     } catch (err: any) {
       console.error('[GeminiLive ERROR] Microphone access error:', err);
       this.setState('error', 'Microphone permission needed so Buddy can hear you 🎤');
       if (this.onError) this.onError('Microphone permission error');
+      return false;
     }
   }
 
@@ -247,13 +259,24 @@ Always respond with real-time audio voice.
     } else if (data instanceof Blob) {
       const text = await data.text();
       try { msg = JSON.parse(text); } catch { return; }
+    } else if (data instanceof ArrayBuffer) {
+      const text = new TextDecoder().decode(data);
+      try { msg = JSON.parse(text); } catch { return; }
     }
 
     if (!msg) return;
 
+    // 0. Server error handling
+    if (msg.error) {
+      console.error('[GeminiLive] Server error:', msg.error);
+      this.setState('error', `Buddy error: ${msg.error.message || 'Please retry'}`);
+      return;
+    }
+
     // 1. Handshake setupComplete confirmation
     if (msg.setupComplete) {
       console.log('[GeminiLive] Handshake verified: setupComplete received.');
+      clearTimeout(connectTimeout);
       this.isSetupComplete = true;
       this.setState('ready', 'Tap to Talk with Buddy! 🎤');
       return;

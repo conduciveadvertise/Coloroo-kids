@@ -34,7 +34,7 @@ export const AIBuddyScreen: React.FC<AIBuddyScreenProps> = ({ onBack }) => {
     session.onStateChange = (st, msg) => {
       setState(st);
       if (msg) setStatusMessage(msg);
-      if (st === 'ready' || st === 'error' || st === 'idle' || st === 'speaking') {
+      if (st === 'ready' || st === 'error' || st === 'idle' || st === 'speaking' || st === 'connecting') {
         setIsRecording(false);
       }
     };
@@ -61,8 +61,8 @@ export const AIBuddyScreen: React.FC<AIBuddyScreenProps> = ({ onBack }) => {
     sound.playPop();
 
     if (!isRecording) {
-      setIsRecording(true);
-      await sessionRef.current.startTalking();
+      const started = await sessionRef.current.startTalking();
+      setIsRecording(Boolean(started));
     } else {
       setIsRecording(false);
       sessionRef.current.stopTalking();
