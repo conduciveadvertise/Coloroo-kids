@@ -19,13 +19,35 @@ export const IslamicQuizScreen: React.FC<IslamicQuizScreenProps> = ({ onBack, on
   const [score, setScore] = useState(0);
   const [roundCompleted, setRoundCompleted] = useState(false);
 
-  const speakText = async (text: string) => {
+  const playCelebrationChime = () => {
+    try {
+      const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.18, ctx.currentTime + i * 0.1);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.1 + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.1);
+        osc.stop(ctx.currentTime + i * 0.1 + 0.35);
+      });
+    } catch {}
+  };
+
+  const speakText = async (text: string): Promise<void> => {
     const cleanText = text
       .replace(/\(PBUH\)/g, 'Peace Be Upon Him')
       .replace(/\(A\.S\.\)/g, 'Alayhis Salam')
       .replace(/\(R\.A\.\)/g, 'RadiAllahu Anhu');
     try {
-      await TextToSpeech.stop();
+      try { await TextToSpeech.stop(); } catch {}
+      await new Promise((r) => setTimeout(r, 80));
       await TextToSpeech.speak({
         text: cleanText,
         lang: 'en-US',
@@ -65,7 +87,7 @@ export const IslamicQuizScreen: React.FC<IslamicQuizScreenProps> = ({ onBack, on
     setRoundCompleted(false);
   };
 
-  const handleOptionClick = (option: string) => {
+  const handleOptionClick = async (option: string) => {
     if (!selectedRound || selectedOption !== null) return;
     const currentQ = selectedRound.questions[qIndex];
     const correct = option === currentQ.answer;
@@ -74,26 +96,29 @@ export const IslamicQuizScreen: React.FC<IslamicQuizScreenProps> = ({ onBack, on
     setIsCorrect(correct);
 
     if (correct) {
-      sound.playSuccess?.();
+      playCelebrationChime();
+      sound.playPop?.();
+      confetti({ particleCount: 40, spread: 55, origin: { y: 0.7 } });
       setScore((s) => s + 1);
-      speakText(`MashaAllah! ${currentQ.answer} is correct!`);
+      await speakText(`MashaAllah! ${currentQ.answer} is correct!`);
     } else {
       sound.playError?.();
-      speakText(`Good try! The correct answer is ${currentQ.answer}`);
+      await speakText(`Good try! The correct answer is ${currentQ.answer}`);
     }
 
-    setTimeout(() => {
-      if (qIndex + 1 < selectedRound.questions.length) {
-        setQIndex((i) => i + 1);
-        setSelectedOption(null);
-        setIsCorrect(null);
-      } else {
-        setRoundCompleted(true);
-        confetti({ particleCount: 70, spread: 65, origin: { y: 0.6 } });
-        onAddStars?.(5);
-        speakText('MashaAllah! You completed the round and earned 5 stars!');
-      }
-    }, 2200);
+    await new Promise((r) => setTimeout(r, 400));
+
+    if (qIndex + 1 < selectedRound.questions.length) {
+      setQIndex((i) => i + 1);
+      setSelectedOption(null);
+      setIsCorrect(null);
+    } else {
+      setRoundCompleted(true);
+      playCelebrationChime();
+      confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 } });
+      onAddStars?.(5);
+      await speakText('MashaAllah! You completed the round and earned 5 stars!');
+    }
   };
 
   const handleNextLearn = () => {
