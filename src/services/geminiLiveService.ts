@@ -29,6 +29,7 @@ export class GeminiLiveSession {
   private scheduledAudioSources: AudioBufferSourceNode[] = [];
   private nextPlayTime = 0;
   private isSetupComplete = false;
+  private connectTimeout: any = null;
 
   public onStateChange: ((state: LiveConnectionState, statusMsg?: string) => void) | null = null;
   public onTranscript: ((msg: LiveMessageTranscript) => void) | null = null;
@@ -81,7 +82,8 @@ Always respond with real-time audio voice.
       this.setState('connecting', 'Opening voice channel... 🔊');
       this.ws = new WebSocket(wsUrl);
 
-      const connectTimeout = setTimeout(() => {
+      if (this.connectTimeout) clearTimeout(this.connectTimeout);
+      this.connectTimeout = setTimeout(() => {
         if (!this.isSetupComplete) {
           this.setState('error', 'Voice server timeout. Tap reconnect 🔄');
           try { this.ws?.close(); } catch {}
@@ -95,7 +97,12 @@ Always respond with real-time audio voice.
       };
 
       this.ws.onmessage = async (event) => {
-        await this.handleServerMessage(event.data);
+        try {
+          await this.handleServerMessage(event.data);
+        } catch (err: any) {
+          console.error('[BuddyLive] onmessage error:', err);
+          this.setState('error', `Buddy error: ${err?.message || 'message failed'}`);
+        }
       };
 
       this.ws.onerror = (err) => {
@@ -104,7 +111,7 @@ Always respond with real-time audio voice.
       };
 
       this.ws.onclose = (event) => {
-        clearTimeout(connectTimeout);
+        if (this.connectTimeout) { clearTimeout(this.connectTimeout); this.connectTimeout = null; }
         console.warn(`[GeminiLive] WebSocket closed: Code ${event.code}, Reason: ${event.reason}`);
         this.isSetupComplete = false;
         this.stopAudioCapture();
@@ -270,7 +277,7 @@ Always respond with real-time audio voice.
     // 1. Handshake setupComplete confirmation
     if (msg.setupComplete !== undefined) {
       console.log('[GeminiLive] Handshake verified: setupComplete received.');
-      clearTimeout(connectTimeout);
+      if (this.connectTimeout) { clearTimeout(this.connectTimeout); this.connectTimeout = null; }
       this.isSetupComplete = true;
       this.setState('ready', 'Tap to Talk with Buddy! 🎤');
       return;
@@ -361,6 +368,7 @@ Always respond with real-time audio voice.
 
   public disconnect(): void {
     console.log('[GeminiLive] Disconnecting session.');
+    if (this.connectTimeout) { clearTimeout(this.connectTimeout); this.connectTimeout = null; }
     this.stopAudioCapture();
     this.stopAllAudioPlayback();
     if (this.ws) {
