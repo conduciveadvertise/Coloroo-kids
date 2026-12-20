@@ -42,6 +42,7 @@ import { BuddyScreen } from './components/screens/BuddyScreen';
 import { ParentGateModal } from './components/ParentGateModal';
 import { MissionsAndBadgesModal } from './components/screens/MissionsAndBadgesModal';
 import { AIBuddyScreen } from './components/screens/AIBuddyScreen';
+import { IslamicQuizScreen } from './components/screens/IslamicQuizScreen';
 import { SpeakRepeatScreen } from './components/screens/SpeakRepeatScreen';
 
 export default function App() {
@@ -301,6 +302,12 @@ export default function App() {
           {currentScreen === 'trophies' && (
             <TrophyScreen
               profile={profile}
+              onBack={() => setCurrentScreen('home')}
+            />
+          )}
+
+          {currentScreen === 'islamic-quiz' && (
+            <IslamicQuizScreen
               onBack={() => setCurrentScreen('home')}
             />
           )}

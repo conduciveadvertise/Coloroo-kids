@@ -68,7 +68,22 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       bgGradient: 'from-[#a29bfe] via-[#6c5ce7] to-[#5f27cd]',
       btnBg: 'bg-[#5F27CD] hover:bg-[#341f97]'
     },
-    {
+        {
+      id: 'islamic-quiz',
+      type: 'screen' as const,
+      tag: '🕌 ISLAMIC QUIZ',
+      badge: '30 Qs',
+      title: 'Islamic Quiz',
+      desc: '6 fun rounds with voice!',
+      iconEmoji: '🕌',
+      secondaryEmoji: '🌙',
+      btnText: 'Start Quiz',
+      gradient: 'from-emerald-500 to-teal-600',
+      borderBottom: 'border-b-emerald-500',
+      tagBg: 'bg-emerald-100 text-emerald-800',
+      btnBg: 'bg-emerald-500 hover:bg-emerald-600 text-white',
+    },
+{
       id: 'coloring',
       type: 'screen' as const,
       tag: '🎨 PAINT STUDIO',
@@ -229,9 +244,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 sound.playPop();
                 if (card.type === 'parent') {
                   onOpenParentGate();
-                } else if (card.id === 'speak-repeat') {
-              onNavigate('speak-repeat');
-            } else if (card.id === 'ai-buddy') {
+                } else if (card.id === 'ai-buddy') {
               onNavigate('ai-buddy');
             } else if (card.id === 'coloring') {
                   onSelectColoringPage(featuredPage.id);

@@ -1,5 +1,6 @@
 export type ScreenType =
-  | 'speak-repeat' 'home' | 'ai-buddy' | 'coloring' | 'learning' | 'challenges' | 'games' | 'adventure' | 'trophies' | 'parent' | 'buddy' | 'missions';
+  | 'speak-repeat' 'home' | 'ai-buddy'
+  | 'islamic-quiz' | 'coloring' | 'learning' | 'challenges' | 'games' | 'adventure' | 'trophies' | 'parent' | 'buddy' | 'missions';
 
 export interface ChildProfile {
   name: string;

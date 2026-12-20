@@ -45,7 +45,7 @@ Always respond with real-time audio voice.
 
   public async connect(): Promise<void> {
     console.log('[GeminiLive] Initiating connection...');
-    this.setState('connecting', 'Buddy is waking up... ✨ ✨');
+    this.setState('connecting', 'Buddy is waking up... ✨');
     this.isSetupComplete = false;
 
     try {
@@ -68,7 +68,7 @@ Always respond with real-time audio voice.
       console.log(`[GeminiLive] Using model: ${model}`);
 
       if (!ephemeralToken) {
-        throw new Error('No ephemeral token received from Railway backend.');
+        throw new Error('No ephemeral token received from server.');
       }
 
       console.log(`[GeminiLive] Ephemeral token received for model: ${model}`);
@@ -91,7 +91,7 @@ Always respond with real-time audio voice.
 
       this.ws.onerror = (err) => {
         console.error('[GeminiLive ERROR] WebSocket encountered an error:', err);
-        this.setState('error', 'Gemini connection issue. Tap to retry! ⚠️');
+        this.setState('error', 'Buddy connection issue. Tap to retry! ⚠️');
       };
 
       this.ws.onclose = (event) => {
@@ -99,7 +99,7 @@ Always respond with real-time audio voice.
         this.isSetupComplete = false;
         this.stopAudioCapture();
         if (event.code !== 1000) {
-          this.setState('error', 'Connection lost. Tap reconnect 🔄');
+          this.setState('error', `Connection closed (${event.code}${event.reason ? ': ' + event.reason : ''}). Tap retry 🔄`);
         } else {
           this.setState('disconnected', 'Buddy is resting.');
         }
