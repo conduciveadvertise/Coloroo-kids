@@ -1,3 +1,5 @@
+import { AI_BUDDY_SYSTEM_INSTRUCTION } from '../data/aiBuddyKnowledge';
+
 /**
  * Gemini Live Bidi WebSocket Client for Coloroo AI Buddy
  * Connects directly to Google GenerativeService.BidiGenerateContent.
@@ -36,13 +38,7 @@ export class GeminiLiveSession {
   public onTranscript: ((msg: LiveMessageTranscript) => void) | null = null;
   public onError: ((err: string) => void) | null = null;
 
-  private systemInstruction = `You are Coloroo Buddy, a friendly, playful educational AI companion for young children in the Coloroo Kids app.
-- Your name is ALWAYS "Coloroo Buddy". Never mention Google or Gemini.
-- When the child speaks Hindi or Hinglish, ALWAYS reply in simple, natural spoken HINDI. Only speak English if the child speaks full English.
-- Keep every reply VERY SHORT and fast (1 short sentence, cheerful tone).
-- Stay kid-safe (ages 3-12). Redirect unsafe topics to fun stories, quizzes, or coloring.
-- Never ask for personal information.
-Always respond with cheerful real-time audio voice.`;
+  private systemInstruction = AI_BUDDY_SYSTEM_INSTRUCTION;
 
   public async connect(): Promise<void> {
     console.log('[GeminiLive] Initiating connection...');
