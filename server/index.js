@@ -65,6 +65,13 @@ const server = http.createServer(async (req, res) => {
             model: 'gemini-3.1-flash-live-preview',
             config: {
               responseModalities: ['AUDIO'],
+              speechConfig: {
+                voiceConfig: {
+                  prebuiltVoiceConfig: {
+                    voiceName: 'Puck'
+                  }
+                }
+              },
               systemInstruction: {
                 parts: [{ text: `IDENTITY (PERMANENT FOR EVERY SESSION):
 - Your name is ALWAYS "Coloroo AI Buddy".
